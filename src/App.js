@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
+import { KauzaProvider } from './context/KauzaContext';
 import Header from './Components/Header';
 import Portada from './Components/Portada';
 import Carta from './Components/Carta';
@@ -12,6 +13,15 @@ function App() {
   const [esAdmin, setEsAdmin] = useState(false); // Estado de sesión de administrador
   const [vistaActual, setVistaActual] = useState('portada');
 
+  const handleLoginExitoso = useCallback(() => {
+    setEsAdmin(true);
+  }, []);
+
+  const handleCerrarSesion = useCallback(() => {
+    setEsAdmin(false);
+    setVistaActual('portada');
+  }, []);
+
   const renderizarVista = () => {
     switch (vistaActual) {
       case 'portada':
@@ -21,34 +31,33 @@ function App() {
       case 'nosotros':
         return <Nosotros />;
       case 'reserva':
-        return <Reservas />;
+        return <Reservas cambiarVista={setVistaActual} />;
       case 'intranet':
         // Si no se ha autenticado como admin, muestra la pantalla de Login
         if (!esAdmin) {
-          return <Login onLoginExitoso={() => setEsAdmin(true)} />;
+          return <Login onLoginExitoso={handleLoginExitoso} />;
         }
-        return <Intranet />;
+        return <Intranet cambiarVista={setVistaActual} />;
       default:
         return <Portada cambiarVista={setVistaActual} />;
     }
   };
 
   return (
-    <div className="App d-flex flex-column min-vh-100">
-      <Header 
-        cambiarVista={setVistaActual} 
-        vistaActual={vistaActual} 
-        esAdmin={esAdmin}
-        onCerrarSesion={() => {
-          setEsAdmin(false);
-          setVistaActual('portada');
-        }}
-      />
-      <main className="flex-grow-1">
-        {renderizarVista()}
-      </main>
-      <Footer />
-    </div>
+    <KauzaProvider>
+      <div className="App d-flex flex-column min-vh-100">
+        <Header
+          cambiarVista={setVistaActual}
+          vistaActual={vistaActual}
+          esAdmin={esAdmin}
+          onCerrarSesion={handleCerrarSesion}
+        />
+        <main className="flex-grow-1">
+          {renderizarVista()}
+        </main>
+        <Footer />
+      </div>
+    </KauzaProvider>
   );
 }
 
